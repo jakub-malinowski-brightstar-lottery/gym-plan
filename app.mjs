@@ -64,7 +64,6 @@ function resultCaption(last, emptyMessage) {
 }
 
 function renderWeeklyResults() {
-    if (profile !== plans.k) return;
     for (const day of profile.trainingDays) {
         const items = plan[day].exercises.map(title => {
             const { id } = exerciseForTitle(title);
