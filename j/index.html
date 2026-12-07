@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172d29">
+<title>Plan Treningowy</title>
+<link rel="stylesheet" href="../styles.css?v=20261120-1">
+<script type="module" src="../app.mjs?v=20261207-1"></script>
+</head>
+<body data-plan="j">
+
+<header>
+<h1>Plan Treningowy</h1>
+</header>
+
+<main>
+<noscript><p class="notice">Plan jest dostępny poniżej. Włącz JavaScript, aby zobaczyć kartę dzisiejszego treningu.</p></noscript>
+
+<section id="tracker" hidden>
+    <p id="results-error" class="notice" role="alert" hidden></p>
+    <section id="today" class="today-card" aria-labelledby="today-heading"></section>
+</section>
+
+<section aria-labelledby="plan-heading">
+<h2 id="plan-heading">Plan na cały tydzień</h2>
+<table id="plan">
+    <thead>
+        <tr>
+            <th scope="col">Dzień</th>
+            <th scope="col">Typ treningu</th>
+            <th scope="col">Ćwiczenia</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        <tr>
+            <td>Poniedziałek</td>
+            <td>Marszobieg + dodatki</td>
+            <td>
+                30 min marszobiegu<br>
+                Face Pull - 3×15-20<br>
+                Tibialis Raise - 3×15-20<br>
+                Plank - 3×30-60 s
+            </td>
+        </tr>
+
+        <tr>
+            <td>Wtorek</td>
+            <td>Siła A</td>
+            <td>
+                Lekki Przysiad - 3×8-12<br>
+                Bench Press - 3×5-8<br>
+                Wiosłowanie - 3×8-12
+            </td>
+        </tr>
+
+        <tr>
+            <td>Środa</td>
+            <td>Marszobieg + dodatki</td>
+            <td>
+                30 min marszobiegu<br>
+                Wall Sit - 3 serie 30s+<br>
+                Uginanie ramion - 3×10-15<br>
+                Prostowanie ramion - 3×10-15
+            </td>
+        </tr>
+
+        <tr>
+            <td>Czwartek</td>
+            <td>Siła B</td>
+            <td>
+                RDL - 3×6-10<br>
+                OHP - 3×5-8<br>
+                Podciąganie - 3×6-10
+            </td>
+        </tr>
+
+        <tr>
+            <td>Piątek</td>
+            <td>Marszobieg + dodatki</td>
+            <td>
+                30 min marszobiegu<br>
+                Face Pull - 3×15-20<br>
+                Tibialis Raise - 3×15-20<br>
+                Plank - 3×30-60 s
+            </td>
+        </tr>
+
+        <tr>
+            <td>Sobota</td>
+            <td>Siła C</td>
+            <td>
+                Przysiad - 3×5-8<br>
+                Incline Bench DB - 3×8-12<br>
+                Podciąganie - 3×6-10
+            </td>
+        </tr>
+
+        <tr>
+            <td>Niedziela</td>
+            <td class="rest">Regeneracja</td>
+            <td>
+                Pełen odpoczynek
+            </td>
+        </tr>
+
+    </tbody>
+</table>
+</section>
+
+<section aria-labelledby="progression-heading">
+<details>
+<summary id="progression-heading">Jak zwiększać ciężar?</summary>
+<h2>Zasada progresji</h2>
+
+<table id="progression">
+    <thead>
+        <tr>
+            <th>Zakres</th>
+            <th>Kiedy zwiększyć ciężar?</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>3×5-8</td>
+            <td>Po wykonaniu 8/8/8</td>
+        </tr>
+        <tr>
+            <td>3×6-10</td>
+            <td>Po wykonaniu 10/10/10</td>
+        </tr>
+        <tr>
+            <td>3×8-12</td>
+            <td>Po wykonaniu 12/12/12</td>
+        </tr>
+        <tr>
+            <td>3×15-20</td>
+            <td>Po wykonaniu 20/20/20</td>
+        </tr>
+    </tbody>
+</table>
+</details>
+</section>
+
+</main>
+<footer>Regularność, nie perfekcja. Odpoczynek też jest częścią planu.</footer>
+
+</body>
+</html>

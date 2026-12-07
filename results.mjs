@@ -1,6 +1,10 @@
 import { dateKey, parseDate, dayIndex } from "./tracker.mjs";
 
 export const RESULTS_KEY = "gym-plan.results.v1";
+export const plans = {
+    j: { resultsKey: RESULTS_KEY, trainingDays: [0, 1, 2, 3, 4, 5] },
+    k: { resultsKey: "gym-plan.k.results.v1", trainingDays: [1, 3], assistedExercise: "pull-up" }
+};
 export const exercises = [
     { id: "walk-run", name: "30 min marszobiegu", kind: "text" },
     { id: "face-pull", name: "Face Pull", kind: "strength" },
@@ -16,7 +20,9 @@ export const exercises = [
     { id: "ohp", name: "OHP", kind: "strength" },
     { id: "pull-up", name: "Podciąganie", kind: "strength" },
     { id: "squat", name: "Przysiad", kind: "strength" },
-    { id: "incline-bench-db", name: "Incline Bench DB", kind: "strength" }
+    { id: "incline-bench-db", name: "Incline Bench DB", kind: "strength" },
+    { id: "crunch", name: "Krótkie brzuszki", kind: "strength" },
+    { id: "dumbbell-fly", name: "Rozpiętki hantlami na płaskiej ławce", kind: "strength" }
 ];
 
 export function emptyResult(id) {
@@ -27,7 +33,7 @@ export function emptyResult(id) {
     return { sets: null, reps: null, weight: null };
 }
 
-function validateResult(id, result) {
+function validateResult(id, result, plan) {
     const template = emptyResult(id);
     if (!result || typeof result !== "object" || Array.isArray(result) ||
         Object.keys(result).length !== Object.keys(template).length ||
@@ -44,9 +50,9 @@ function validateResult(id, result) {
             validated[field] = value.trim();
         } else {
             if (value !== null && (typeof value !== "number" || !Number.isFinite(value) ||
-                (field === "weight" ? value < 0 : value <= 0) ||
+                (field === "weight" ? value < 0 && id !== plan.assistedExercise : value <= 0) ||
                 (["sets", "reps"].includes(field) && !Number.isInteger(value)))) {
-                throw new Error("Serie i powtórzenia muszą być dodatnimi liczbami całkowitymi, czas dodatnią liczbą, a ciężar nieujemną.");
+                throw new Error("Nieprawidłowa wartość wyniku. Serie i powtórzenia muszą być dodatnimi liczbami całkowitymi, czas dodatni, a ujemny ciężar jest dozwolony tylko przy asyście.");
             }
             validated[field] = value;
         }
@@ -58,19 +64,19 @@ function hasResult(result) {
     return Object.values(result).some(value => value !== null && value !== "");
 }
 
-export function validateResults(data) {
+export function validateResults(data, plan = plans.j) {
     if (!data || typeof data !== "object" || Array.isArray(data) || data.version !== 1 ||
         !data.entries || typeof data.entries !== "object" || Array.isArray(data.entries)) {
         throw new Error("Nieprawidłowy format zapisanych wyników (wersja 1).");
     }
     const entries = Object.create(null);
     for (const [key, day] of Object.entries(data.entries)) {
-        if (dayIndex(parseDate(key)) === 6 || !day || typeof day !== "object" || Array.isArray(day)) {
+        if (!plan.trainingDays.includes(dayIndex(parseDate(key))) || !day || typeof day !== "object" || Array.isArray(day)) {
             throw new Error("Nieprawidłowy dzień w wynikach ćwiczeń.");
         }
         const results = Object.create(null);
         for (const [id, result] of Object.entries(day)) {
-            const validated = validateResult(id, result);
+            const validated = validateResult(id, result, plan);
             if (hasResult(validated)) results[id] = validated;
         }
         if (Object.keys(results).length) entries[key] = results;
@@ -78,18 +84,18 @@ export function validateResults(data) {
     return { version: 1, entries };
 }
 
-export function setExerciseResult(data, key, id, result, today = new Date()) {
-    if (key > dateKey(today) || dayIndex(parseDate(key)) === 6) {
-        throw new Error("Możesz zapisać tylko dzisiejszy lub wcześniejszy trening, poza niedzielą.");
+export function setExerciseResult(data, key, id, result, today = new Date(), plan = plans.j) {
+    if (key > dateKey(today) || !plan.trainingDays.includes(dayIndex(parseDate(key)))) {
+        throw new Error("Możesz zapisać tylko dzisiejszy lub wcześniejszy dzień treningowy tego planu.");
     }
-    const validated = validateResult(id, result);
+    const validated = validateResult(id, result, plan);
     const entries = { ...data.entries };
     const day = { ...entries[key] };
     if (hasResult(validated)) day[id] = validated;
     else delete day[id];
     if (Object.keys(day).length) entries[key] = day;
     else delete entries[key];
-    return validateResults({ version: 1, entries });
+    return validateResults({ version: 1, entries }, plan);
 }
 
 export function previousResult(data, key, id) {

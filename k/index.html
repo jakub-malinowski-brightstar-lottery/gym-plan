@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172d29">
+<title>Plan Treningowy K</title>
+<link rel="stylesheet" href="../styles.css?v=20261120-1">
+<script type="module" src="../app.mjs?v=20261207-1"></script>
+</head>
+<body data-plan="k">
+
+<header>
+<h1>Plan Treningowy K</h1>
+</header>
+
+<main>
+<noscript><p class="notice">Plan jest dostępny poniżej. Włącz JavaScript, aby zobaczyć kartę dzisiejszego treningu.</p></noscript>
+
+<section id="tracker" hidden>
+    <p id="results-error" class="notice" role="alert" hidden></p>
+    <section id="today" class="today-card" aria-labelledby="today-heading"></section>
+</section>
+
+<section aria-labelledby="plan-heading">
+<h2 id="plan-heading">Plan na cały tydzień</h2>
+<table id="plan">
+    <thead>
+        <tr>
+            <th scope="col">Dzień</th>
+            <th scope="col">Typ treningu</th>
+            <th scope="col">Ćwiczenia</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Poniedziałek</td><td class="rest">Regeneracja</td><td>Odpoczynek</td></tr>
+        <tr>
+            <td>Wtorek</td>
+            <td>Siła A</td>
+            <td>
+                Przysiad - 3×5–8<br>
+                Bench Press - 3×5–8<br>
+                Podciąganie - 3×3–8<br>
+                Krótkie brzuszki - 2×8–15
+            </td>
+        </tr>
+        <tr><td>Środa</td><td class="rest">Regeneracja</td><td>Odpoczynek</td></tr>
+        <tr>
+            <td>Czwartek</td>
+            <td>Siła B</td>
+            <td>
+                RDL - 3×5–9<br>
+                OHP - 3×4–8<br>
+                Wiosłowanie - 3×6–12<br>
+                Rozpiętki hantlami na płaskiej ławce - 3×10–15
+            </td>
+        </tr>
+        <tr><td>Piątek</td><td class="rest">Regeneracja</td><td>Odpoczynek</td></tr>
+        <tr><td>Sobota</td><td class="rest">Regeneracja</td><td>Odpoczynek</td></tr>
+        <tr><td>Niedziela</td><td class="rest">Regeneracja</td><td>Odpoczynek</td></tr>
+    </tbody>
+</table>
+</section>
+
+<section aria-labelledby="progression-heading">
+<details>
+    <summary id="progression-heading">Jak zwiększać ciężar?</summary>
+    <p>Najpierw dodawaj powtórzenia. Gdy osiągniesz górę zakresu we wszystkich seriach
+    z dobrą techniką i małym zapasem, dołóż najmniejszy dostępny ciężar.</p>
+    <p>W podciąganiu wpisz np. −10 kg przy 10 kg asysty, 0 przy masie własnego ciała
+    albo dodatni ciężar przy dociążeniu. Pole możesz też zostawić puste.</p>
+</details>
+</section>
+</main>
+<footer>Regularność, nie perfekcja. Odpoczynek też jest częścią planu.</footer>
+</body>
+</html>

@@ -1,6 +1,10 @@
 # Plan treningowy — osobisty tracker
 
-[Otwórz plan treningowy](https://jakub-malinowski-brightstar-lottery.github.io/gym-plan/)
+[Plan J](https://jakub-malinowski-brightstar-lottery.github.io/gym-plan/j/) ·
+[Plan K](https://jakub-malinowski-brightstar-lottery.github.io/gym-plan/k/)
+
+Stary adres `/gym-plan/` przekierowuje do J. Plan J nadal korzysta z dotychczasowych
+wyników w tej samej przeglądarce; zapisy planu K są od nich oddzielone.
 
 Prosty plan na telefon, który chcemy stopniowo rozbudować w tracker pomagający
 zacząć trening, zauważyć postęp i wrócić po przerwie. Bez konta, reklam i presji
@@ -8,19 +12,21 @@ na idealną serię.
 
 ## Co już działa
 
-- Tygodniowy plan: trzy treningi siłowe, trzy marszobiegi z dodatkami i niedzielna regeneracja.
-- Tabela zasad progresji ciężaru.
+- Plan J: trzy treningi siłowe, trzy marszobiegi z dodatkami i niedzielna regeneracja.
+- Plan K: po cztery ćwiczenia siłowe we wtorek i czwartek. W pozostałe dni
+  karta „Dzisiaj” wskazuje najbliższy trening, bez pól do uzupełnienia.
+- Zasady progresji ciężaru dla każdego planu.
 - Statyczna strona na GitHub Pages, otwierana również na iOS.
 - Mobilna karta „Dzisiaj” i tygodniowy plan w formie kart na telefonie.
-- Rozwijana rozgrzewka tylko w karcie „Dzisiaj”: stały schemat na pon./śr./pt.
-  przed marszobiegiem i na wt./czw./sob. przed siłą; w niedzielę bez rozgrzewki.
+- Rozwijana rozgrzewka tylko w karcie „Dzisiaj”: osobny schemat przed marszobiegiem
+  i przed siłą; w dni odpoczynku bez rozgrzewki.
 - Automatyczny zapis wyników ćwiczeń w karcie „Dzisiaj” i podgląd wyłącznie
   ostatniego wcześniejszego wyniku tego samego ćwiczenia, niezależnie od dnia tygodnia.
 
 Na głównym ekranie są karta „Dzisiaj” i plan tygodnia bez kontrolek historii.
 Pod planem zostaje tylko rozwijana sekcja „Jak zwiększać ciężar?”.
 Przegląd historii oraz eksport i import kopii zostały usunięte z aplikacji.
-Nagłówek strony zawiera tylko tytuł „Plan Treningowy”.
+Nagłówek strony zawiera tylko tytuł planu.
 Karta „Dzisiaj” pokazuje datę w jednej linii z dniem tygodnia,
 ćwiczenia i domyślnie zwiniętą rozgrzewkę,
 bez odhaczania i wyboru statusu. Plan tygodnia nie zawiera opisów rozgrzewek.
@@ -32,11 +38,13 @@ Istniejące wpisy starej historii w pamięci przeglądarki nie są usuwane.
 - Marszobieg: dowolny opis do 2000 znaków.
 - Ćwiczenia siłowe: liczba serii, wspólna liczba powtórzeń na serię i ciężar w kg
   (także zero, gdy nie ma dodatkowego obciążenia).
+- W podciąganiu w planie K ujemny ciężar oznacza asystę (np. `-10`), zero oznacza
+  masę własnego ciała, a wartość dodatnia — dociążenie. Puste pole nie oznacza zera.
 - Plank i Wall Sit: liczba serii i wspólny czas na serię w sekundach.
 - Zapis następuje po zmianie i opuszczeniu pola. Można uzupełniać wynik częściowo,
   poprawiać go w bieżącym dniu albo wyczyścić wszystkie pola, aby usunąć dzisiejszy wynik.
 - Dzisiejsze pola są odtwarzane po odświeżeniu; poprzedni wynik nie wypełnia ich automatycznie.
-  W niedzielę nie ma pól wyników.
+  W dni odpoczynku nie ma pól wyników.
 - Wyniki są lokalne dla tej przeglądarki, bez synchronizacji i eksportu.
   Wyczyszczenie danych witryny usuwa wyniki. Błędy pamięci są wyświetlane jawnie;
   uszkodzonych danych aplikacja nie nadpisuje.
@@ -200,7 +208,7 @@ początkowego bez internetu, odczytać plan i zapisać wynik. Aktualizacja nie k
 
 ## Technika i ograniczenia
 
-- Punkt wyjścia: [index.html](./index.html), zwykły HTML, CSS i stopniowo dodawany JavaScript.
+- Plany: [J](./j/index.html) i [K](./k/index.html) — statyczny HTML, wspólny CSS i JavaScript.
 - Hosting: GitHub Pages, bez backendu i bazy danych na serwerze.
 - Pierwsza wersja zapisu używa `localStorage`; dane zostają w danej przeglądarce
   lub aplikacji webowej. Nie obiecujemy współdzielenia ich między Safari a ikoną PWA.
@@ -230,7 +238,7 @@ Otwórz `http://127.0.0.1:8765`. GitHub Pages publikuje stronę z katalogu głó
 gałęzi `main`.
 
 GitHub Pages może buforować zasoby przez 10 minut. Przy publikacji zmian JS/CSS
-aktualizuj parametr `v` w adresach zmienionych zasobów: w `index.html` oraz
+aktualizuj parametr `v` w adresach zmienionych zasobów: w `j/index.html`, `k/index.html` oraz
 w importach modułów. Dzięki nowemu adresowi Safari pobierze nową wersję pliku.
 Jeśli telefon nadal pokazuje starą stronę, otwórz adres witryny z nowym parametrem,
 np. `?v=20261120-1`, aby odświeżyć również dokument HTML.

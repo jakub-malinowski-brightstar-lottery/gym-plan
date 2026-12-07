@@ -1,10 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseDate } from "./tracker.mjs";
-import { emptyResult, validateResults, setExerciseResult, previousResult } from "./results.mjs";
+import { plans, emptyResult, validateResults, setExerciseResult, previousResult } from "./results.mjs";
 
 const today = parseDate("2026-11-20");
 const empty = () => ({ version: 1, entries: {} });
+
+test("podciąganie K zachowuje asystę, masę własną, brak ciężaru i dociążenie", () => {
+    const key = "2026-11-17";
+    for (const weight of [-12.5, 0, null, 2.5]) {
+        const result = { sets: 3, reps: 6, weight };
+        const saved = setExerciseResult(empty(), key, "pull-up", result, today, plans.k);
+        const restored = validateResults(JSON.parse(JSON.stringify(saved)), plans.k);
+        assert.deepEqual(previousResult(restored, "2026-11-24", "pull-up"), { date: key, result });
+    }
+    const negative = { sets: 1, reps: 8, weight: -10 };
+    assert.throws(() => setExerciseResult(empty(), key, "crunch", negative, today, plans.k));
+    assert.throws(() => setExerciseResult(empty(), key, "pull-up", negative, today, plans.j));
+});
+
+test("plan K zapisuje trening we wtorek i czwartek, ale nie w dni odpoczynku", () => {
+    const result = { sets: 2, reps: 12, weight: 5 };
+    for (const [key, id] of [["2026-11-17", "crunch"], ["2026-11-19", "dumbbell-fly"]]) {
+        const data = setExerciseResult(empty(), key, id, result, today, plans.k);
+        assert.deepEqual(data.entries[key][id], result);
+    }
+    for (const key of ["2026-11-14", "2026-11-15", "2026-11-16", "2026-11-18", "2026-11-20"]) {
+        assert.throws(() => setExerciseResult(empty(), key, "squat", result, today, plans.k));
+    }
+});
 
 test("wyniki tekstowe, siłowe i czasowe przetrwają zapis i ponowny odczyt", () => {
     let data = empty();

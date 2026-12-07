@@ -1,7 +1,8 @@
 import { dateKey, parseDate, dayIndex } from "./tracker.mjs";
-import { RESULTS_KEY, exercises, emptyResult, validateResults, setExerciseResult, previousResult } from "./results.mjs?v=20261120-1";
+import { plans, exercises, emptyResult, validateResults, setExerciseResult, previousResult } from "./results.mjs?v=20261207-1";
 
 const $ = id => document.getElementById(id);
+const profile = plans[document.body.dataset.plan];
 const planRows = [...document.querySelectorAll("#plan tbody tr")];
 const plan = planRows.map(row => ({
     day: row.cells[0].textContent.trim(),
@@ -18,8 +19,8 @@ function showResultsError(message) {
 }
 
 function readResults() {
-    const raw = localStorage.getItem(RESULTS_KEY);
-    return raw === null ? { version: 1, entries: {} } : validateResults(JSON.parse(raw));
+    const raw = localStorage.getItem(profile.resultsKey);
+    return raw === null ? { version: 1, entries: {} } : validateResults(JSON.parse(raw), profile);
 }
 
 function loadResults() {
@@ -78,7 +79,8 @@ function renderResultInputs(item) {
         for (const [field, value] of Object.entries(current)) {
             const definition = resultFields[field];
             const label = document.createElement("label");
-            label.textContent = definition.label;
+            const assistedWeight = field === "weight" && exercise.id === profile.assistedExercise;
+            label.textContent = assistedWeight ? "Ciężar (kg; minus = asysta)" : definition.label;
             const input = document.createElement(field === "text" ? "textarea" : "input");
             input.id = `${exercise.id}-${field}`;
             input.dataset.field = field;
@@ -90,9 +92,9 @@ function renderResultInputs(item) {
                 input.placeholder = definition.placeholder;
             } else {
                 input.type = "number";
-                input.min = definition.min;
+                if (!assistedWeight) input.min = definition.min;
                 input.step = definition.step;
-                input.inputMode = ["sets", "reps"].includes(field) ? "numeric" : "decimal";
+                input.inputMode = assistedWeight ? "text" : ["sets", "reps"].includes(field) ? "numeric" : "decimal";
             }
             input.value = value ?? "";
             label.append(input);
@@ -116,15 +118,15 @@ function saveResult(event) {
     try {
         if (!input.checkValidity()) {
             input.reportValidity();
-            throw new Error("Sprawdź wartość pola: serie i powtórzenia to dodatnie liczby całkowite, ciężar nie może być ujemny.");
+            throw new Error(input.validationMessage);
         }
         const latest = readResults();
         const id = group.dataset.exercise;
         const key = group.dataset.date;
         const current = latest.entries[key]?.[id] || emptyResult(id);
         const value = input.dataset.field === "text" ? input.value : input.value === "" ? null : input.valueAsNumber;
-        const next = setExerciseResult(latest, key, id, { ...current, [input.dataset.field]: value });
-        localStorage.setItem(RESULTS_KEY, JSON.stringify(next));
+        const next = setExerciseResult(latest, key, id, { ...current, [input.dataset.field]: value }, new Date(), profile);
+        localStorage.setItem(profile.resultsKey, JSON.stringify(next));
         results = next;
         delete input.dataset.dirty;
         $("results-error").hidden = true;
@@ -139,14 +141,20 @@ function saveResult(event) {
 
 function renderToday() {
     const today = parseDate(todayKey);
-    const item = plan[dayIndex(today)];
+    const weekday = dayIndex(today);
+    const item = plan[weekday];
+    const training = profile.trainingDays.includes(weekday);
     $("today").innerHTML = `
         <p class="eyebrow">DZISIAJ · ${item.day.toLocaleUpperCase("pl-PL")} · <time datetime="${todayKey}">${fullDate.format(today)}</time></p>
-        <h2 id="today-heading">${dayIndex(today) === 6 ? "Dzisiaj regeneracja" : item.type}</h2>
+        <h2 id="today-heading">${training ? item.type : "Dzisiaj regeneracja"}</h2>
         <ul>${item.exercises.map(exercise => `<li>${exercise}</li>`).join("")}</ul>`;
-    if (dayIndex(today) === 6) {
+    if (!training) {
         const note = document.createElement("p");
         note.textContent = "Odpoczynek jest częścią planu.";
+        if (profile === plans.k) {
+            const nextDay = profile.trainingDays.find(day => day > weekday) ?? profile.trainingDays[0];
+            note.textContent = `Następny trening: ${plan[nextDay].day.toLocaleLowerCase("pl-PL")} — ${plan[nextDay].type}.`;
+        }
         $("today").append(note);
     } else {
         const help = document.createElement("p");
@@ -155,11 +163,11 @@ function renderToday() {
         $("today").querySelector("ul").before(help);
         renderResultInputs(item);
         const warmup = document.createElement("details");
-        const strengthDay = dayIndex(today) % 2 === 1;
+        const strengthDay = item.type.startsWith("Siła");
         warmup.innerHTML = `
             <summary>Rozgrzewka przed treningiem</summary>
             ${strengthDay ? `
-                <p>Wt. / czw. / sob. — około 6 minut + serie przygotowawcze. Zawsze ten sam schemat.</p>
+                <p>Około 6 minut + serie przygotowawcze. Zawsze ten sam schemat.</p>
                 <ol>
                     <li><strong>Energiczny marsz lub rowerek</strong> — 3 minuty.</li>
                     <li><strong>Przysiad bez ciężaru</strong> — 8 powtórzeń.</li>
@@ -173,7 +181,7 @@ function renderToday() {
                     <li><strong>Kolejne ćwiczenia:</strong> zwykle 1–2 serie przygotowawcze.</li>
                     <li><strong>W podciąganiu:</strong> łatwiejszy wariant, np. z podparciem lub wspomaganiem.</li>
                 </ul>
-                <p>Serie przygotowawcze nie wliczają się do trzech serii z planu.
+                <p>Serie przygotowawcze nie wliczają się do serii z planu.
                 Mają przygotować ruch, nie zmęczyć — bez dochodzenia do granicy możliwości.</p>
             ` : `
                 <p>Pon. / śr. / pt. — około 6 minut. Zawsze ten sam schemat.</p>
