@@ -1,10 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseDate } from "./tracker.mjs";
-import { plans, emptyResult, validateResults, setExerciseResult, previousResult } from "./results.mjs";
+import { plans, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs";
 
 const today = parseDate("2026-11-20");
 const empty = () => ({ version: 1, entries: {} });
+
+test("widok tygodnia pokazuje ostatni zapis ćwiczenia do dziś, a po usunięciu wraca do poprzedniego", () => {
+    const key = "2026-11-17";
+    const prior = { sets: 3, reps: 6, weight: -10 };
+    const current = { sets: null, reps: null, weight: 0 };
+    let data = setExerciseResult(empty(), "2026-11-10", "pull-up", prior, today, plans.k);
+    data = setExerciseResult(data, "2026-11-19", "pull-up", prior, today, plans.k);
+    data = setExerciseResult(data, key, "pull-up", current, today, plans.k);
+    assert.deepEqual(latestResult(data, key, "pull-up"), { date: key, result: current });
+    assert.equal(latestResult(data, key, "squat"), null);
+    data = setExerciseResult(data, key, "pull-up", emptyResult("pull-up"), today, plans.k);
+    assert.deepEqual(latestResult(data, key, "pull-up"), { date: "2026-11-10", result: prior });
+});
 
 test("podciąganie K zachowuje asystę, masę własną, brak ciężaru i dociążenie", () => {
     const key = "2026-11-17";

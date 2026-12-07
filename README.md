@@ -15,6 +15,8 @@ na idealną serię.
 - Plan J: trzy treningi siłowe, trzy marszobiegi z dodatkami i niedzielna regeneracja.
 - Plan K: po cztery ćwiczenia siłowe we wtorek i czwartek. W pozostałe dni
   karta „Dzisiaj” wskazuje najbliższy trening, bez pól do uzupełnienia.
+- W planie tygodnia K pod każdym ćwiczeniem jest data i ostatni zapisany wynik,
+  także dzisiejszy. Podgląd aktualizuje się po zapisaniu lub wyczyszczeniu pól.
 - Zasady progresji ciężaru dla każdego planu.
 - Statyczna strona na GitHub Pages, otwierana również na iOS.
 - Mobilna karta „Dzisiaj” i tygodniowy plan w formie kart na telefonie.

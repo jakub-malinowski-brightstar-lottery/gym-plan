@@ -104,3 +104,8 @@ export function previousResult(data, key, id) {
     const date = dates.at(-1);
     return date ? { date, result: data.entries[date][id] } : null;
 }
+
+export function latestResult(data, key, id) {
+    const result = data.entries[key]?.[id];
+    return result ? { date: key, result } : previousResult(data, key, id);
+}

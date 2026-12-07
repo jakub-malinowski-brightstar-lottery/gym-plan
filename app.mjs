@@ -1,5 +1,5 @@
 import { dateKey, parseDate, dayIndex } from "./tracker.mjs";
-import { plans, exercises, emptyResult, validateResults, setExerciseResult, previousResult } from "./results.mjs?v=20261207-1";
+import { plans, exercises, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs?v=20261208-1";
 
 const $ = id => document.getElementById(id);
 const profile = plans[document.body.dataset.plan];
@@ -51,14 +51,40 @@ function formatResult(result) {
     return parts.join(" · ");
 }
 
+function exerciseForTitle(title) {
+    const name = title.split(" - ")[0];
+    const exercise = exercises.find(entry => entry.name === name);
+    if (!exercise) throw new Error(`Brak definicji wyniku dla ćwiczenia: ${name}`);
+    return exercise;
+}
+
+function resultCaption(last, emptyMessage) {
+    if (!results) return "Ostatni wynik niedostępny.";
+    return last ? `Ostatnio (${fullDate.format(parseDate(last.date))}): ${formatResult(last.result)}` : emptyMessage;
+}
+
+function renderWeeklyResults() {
+    if (profile !== plans.k) return;
+    for (const day of profile.trainingDays) {
+        const items = plan[day].exercises.map(title => {
+            const { id } = exerciseForTitle(title);
+            const item = document.createElement("p");
+            const summary = document.createElement("small");
+            summary.className = "muted";
+            summary.textContent = resultCaption(results && latestResult(results, todayKey, id), "Ostatnio: brak zapisu.");
+            item.append(title, document.createElement("br"), summary);
+            return item;
+        });
+        planRows[day].cells[2].replaceChildren(...items);
+    }
+}
+
 function renderResultInputs(item) {
     const list = $("today").querySelector("ul");
     list.className = "exercise-results";
     list.replaceChildren();
     for (const title of item.exercises) {
-        const name = title.split(" - ")[0];
-        const exercise = exercises.find(entry => entry.name === name);
-        if (!exercise) throw new Error(`Brak definicji wyniku dla ćwiczenia: ${name}`);
+        const exercise = exerciseForTitle(title);
         const li = document.createElement("li");
         const group = document.createElement("fieldset");
         group.dataset.exercise = exercise.id;
@@ -70,9 +96,7 @@ function renderResultInputs(item) {
         previous.className = "previous-result";
         previous.id = `${exercise.id}-previous`;
         const last = results ? previousResult(results, todayKey, exercise.id) : null;
-        previous.textContent = results === null ? "Ostatni wynik niedostępny."
-            : last ? `Ostatnio (${fullDate.format(parseDate(last.date))}): ${formatResult(last.result)}`
-            : "Ostatnio: brak wcześniejszego wyniku.";
+        previous.textContent = resultCaption(last, "Ostatnio: brak wcześniejszego wyniku.");
         const fields = document.createElement("div");
         fields.className = "result-fields";
         const current = results?.entries[todayKey]?.[exercise.id] || emptyResult(exercise.id);
@@ -131,12 +155,13 @@ function saveResult(event) {
         delete input.dataset.dirty;
         $("results-error").hidden = true;
         feedback.textContent = "Zapisano automatycznie.";
-        return true;
     } catch (error) {
         feedback.textContent = "Nie zapisano zmiany.";
         showResultsError(`Nie zapisano wyniku. Wpisana wartość pozostaje w polu; popraw ją lub spróbuj ponownie po sprawdzeniu pamięci przeglądarki. Szczegóły: ${error.message}`);
         return false;
     }
+    renderWeeklyResults();
+    return true;
 }
 
 function renderToday() {
@@ -203,6 +228,7 @@ function renderToday() {
 
 function render() {
     renderToday();
+    renderWeeklyResults();
     planRows.forEach((row, index) => {
         row.classList.toggle("is-today", index === dayIndex(parseDate(todayKey)));
     });
