@@ -19,6 +19,8 @@ export const exercises = [
     { id: "rdl", name: "RDL", kind: "strength" },
     { id: "ohp", name: "OHP", kind: "strength" },
     { id: "pull-up", name: "Podciąganie", kind: "strength" },
+    { id: "standing-calf-raise", name: "Standing Calf Raise", kind: "strength" },
+    { id: "ab-wheel", name: "Ab Wheel", kind: "strength" },
     { id: "squat", name: "Przysiad", kind: "strength" },
     { id: "incline-bench-db", name: "Incline Bench DB", kind: "strength" },
     { id: "crunch", name: "Krótkie brzuszki", kind: "strength" },

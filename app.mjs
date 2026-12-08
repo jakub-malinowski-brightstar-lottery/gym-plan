@@ -1,5 +1,5 @@
 import { dateKey, parseDate, dayIndex } from "./tracker.mjs";
-import { plans, exercises, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs?v=20261208-1";
+import { plans, exercises, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs?v=20261208-3";
 
 const $ = id => document.getElementById(id);
 const profile = plans[document.body.dataset.plan];
