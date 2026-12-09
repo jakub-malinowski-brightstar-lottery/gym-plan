@@ -6,26 +6,35 @@ export const plans = {
     k: { resultsKey: "gym-plan.k.results.v1", trainingDays: [1, 3], assistedExercise: "pull-up" }
 };
 export const exercises = [
-    { id: "walk-run", name: "30 min marszobiegu", kind: "text" },
+    { id: "walk-run", name: "Run–Walk Intervals", kind: "text" },
     { id: "face-pull", name: "Face Pull", kind: "strength" },
     { id: "tibialis-raise", name: "Tibialis Raise", kind: "strength" },
     { id: "plank", name: "Plank", kind: "timed" },
     { id: "light-squat", name: "Lekki Przysiad", kind: "strength" },
-    { id: "bench-press", name: "Bench Press", kind: "strength" },
-    { id: "row", name: "Wiosłowanie", kind: "strength" },
+    { id: "bench-press", name: "Bench Press 80%", alternateName: "Bench Press", kind: "strength" },
+    { id: "row", name: "Barbell Row", alternateName: "Wiosłowanie", kind: "strength" },
+    { id: "dips", name: "Dips", kind: "strength" },
     { id: "wall-sit", name: "Wall Sit", kind: "timed" },
-    { id: "curl", name: "Uginanie ramion", kind: "strength" },
-    { id: "triceps-extension", name: "Prostowanie ramion", kind: "strength" },
+    { id: "curl", name: "Biceps Curl", kind: "strength" },
+    { id: "triceps-extension", name: "Triceps Extension", kind: "strength" },
     { id: "rdl", name: "RDL", kind: "strength" },
     { id: "ohp", name: "OHP", kind: "strength" },
-    { id: "pull-up", name: "Podciąganie", kind: "strength" },
+    { id: "pull-up", name: "Pull-Up", alternateName: "Podciąganie", kind: "strength" },
     { id: "standing-calf-raise", name: "Standing Calf Raise", kind: "strength" },
-    { id: "ab-wheel", name: "Ab Wheel", kind: "strength" },
-    { id: "squat", name: "Przysiad", kind: "strength" },
+    { id: "ab-wheel", name: "Ab Wheel Rollout", kind: "strength" },
+    { id: "squat", name: "Squat", alternateName: "Przysiad", kind: "strength" },
     { id: "incline-bench-db", name: "Incline Bench DB", kind: "strength" },
+    { id: "bench-press-70", name: "Bench Press 70%", kind: "strength" },
     { id: "crunch", name: "Krótkie brzuszki", kind: "strength" },
     { id: "dumbbell-fly", name: "Rozpiętki hantlami na płaskiej ławce", kind: "strength" }
 ];
+
+export function exerciseForTitle(title) {
+    const name = title.split(" - ")[0];
+    const exercise = exercises.find(entry => entry.name === name || entry.alternateName === name);
+    if (!exercise) throw new Error(`Brak definicji wyniku dla ćwiczenia: ${name}`);
+    return exercise;
+}
 
 export function emptyResult(id) {
     const exercise = exercises.find(item => item.id === id);

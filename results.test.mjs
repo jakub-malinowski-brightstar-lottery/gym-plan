@@ -1,10 +1,35 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseDate } from "./tracker.mjs";
-import { plans, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs";
+import { plans, exerciseForTitle, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs";
 
 const today = parseDate("2026-11-20");
 const empty = () => ({ version: 1, entries: {} });
+
+test("nowe nazwy zachowują historię, a Bench Press 70% nie przejmuje wyników innych wyciskań", () => {
+    const result = { sets: 3, reps: 8, weight: 40 };
+    const history = validateResults({ version: 1, entries: {
+        "2026-11-10": { "bench-press": result, row: result },
+        "2026-11-14": { "incline-bench-db": result }
+    } });
+    for (const title of ["Bench Press 80% - 3×5-8", "Barbell Row - 3×8-12"]) {
+        assert.deepEqual(previousResult(history, "2026-11-17", exerciseForTitle(title).id),
+            { date: "2026-11-10", result });
+    }
+    assert.equal(exerciseForTitle("Wiosłowanie - 3×6–12").id, "row");
+    const saturday = exerciseForTitle("Bench Press 70% - 3×8-10").id;
+    assert.equal(previousResult(history, "2026-11-21", saturday), null);
+});
+
+test("dipsy w planie J mają osobny wynik od wcześniejszych lekkich przysiadów", () => {
+    const squat = { sets: 3, reps: 8, weight: 40 };
+    const dips = { sets: 3, reps: 6, weight: 0 };
+    const history = validateResults({ version: 1, entries: { "2026-11-10": { "light-squat": squat } } });
+    assert.equal(latestResult(history, "2026-11-17", "dips"), null);
+    const saved = setExerciseResult(history, "2026-11-17", "dips", dips, today);
+    assert.deepEqual(latestResult(saved, "2026-11-17", "dips"), { date: "2026-11-17", result: dips });
+    assert.deepEqual(latestResult(saved, "2026-11-17", "light-squat"), { date: "2026-11-10", result: squat });
+});
 
 test("widok tygodnia pokazuje ostatni zapis ćwiczenia do dziś, a po usunięciu wraca do poprzedniego", () => {
     const key = "2026-11-17";

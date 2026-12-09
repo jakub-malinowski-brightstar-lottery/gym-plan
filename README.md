@@ -13,6 +13,8 @@ na idealną serię.
 ## Co już działa
 
 - Plan J: trzy treningi siłowe, trzy marszobiegi z dodatkami i niedzielna regeneracja.
+  We wtorek kolejno: Bench Press 80% (3×5–8), Barbell Row (3×8–12) i Dips (3×6–12).
+  Sobotni Bench Press 70% (3×8–10) ma osobne wyniki.
 - Plan K: po cztery ćwiczenia siłowe we wtorek i czwartek. W pozostałe dni
   karta „Dzisiaj” wskazuje najbliższy trening, bez pól do uzupełnienia.
 - W obu planach tygodnia pod każdym ćwiczeniem jest data i ostatni zapisany wynik,

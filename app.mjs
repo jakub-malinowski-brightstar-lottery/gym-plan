@@ -1,5 +1,5 @@
 import { dateKey, parseDate, dayIndex } from "./tracker.mjs";
-import { plans, exercises, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs?v=20261208-3";
+import { plans, exerciseForTitle, emptyResult, validateResults, setExerciseResult, previousResult, latestResult } from "./results.mjs?v=20261209-2";
 
 const $ = id => document.getElementById(id);
 const profile = plans[document.body.dataset.plan];
@@ -49,13 +49,6 @@ function formatResult(result) {
     if (result.weight != null) parts.push(`Ciężar: ${result.weight.toLocaleString("pl-PL")} kg`);
     if (result.seconds != null) parts.push(`Czas/serię: ${result.seconds.toLocaleString("pl-PL")} s`);
     return parts.join(" · ");
-}
-
-function exerciseForTitle(title) {
-    const name = title.split(" - ")[0];
-    const exercise = exercises.find(entry => entry.name === name);
-    if (!exercise) throw new Error(`Brak definicji wyniku dla ćwiczenia: ${name}`);
-    return exercise;
 }
 
 function resultCaption(last, emptyMessage) {
